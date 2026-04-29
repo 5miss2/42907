@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-wallet2"></i> 押金管理</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>租用单号</th>
+                        <th>工具名称</th>
+                        <th>客户名称</th>
+                        <th>收取日期</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>退款金额</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deposit in deposits %}
+                    <tr>
+                        <td><span class="fw-bold">{{ deposit.rental.rental_no }}</span></td>
+                        <td>{{ deposit.rental.tool.tool_name }}</td>
+                        <td>{{ deposit.rental.customer.customer_name }}</td>
+                        <td>{{ deposit.payment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ deposit.deposit_type }}</td>
+                        <td>¥{{ deposit.amount }}</td>
+                        <td>{{ deposit.payment_method or '-' }}</td>
+                        <td>¥{{ deposit.refund_amount }}</td>
+                        <td>
+                            {% if deposit.status == '已收取' %}
+                            <span class="badge bg-warning">{{ deposit.status }}</span>
+                            {% elif deposit.status == '已退还' %}
+                            <span class="badge bg-success">{{ deposit.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ deposit.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('main.rental_detail', id=deposit.rental.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> 查看
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-4">暂无押金记录</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

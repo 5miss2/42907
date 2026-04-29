@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-wrench"></i> 工具台账</h3>
+    <a href="{{ url_for('main.add_tool') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 添加工具
+    </a>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>工具编号</th>
+                        <th>工具名称</th>
+                        <th>类别</th>
+                        <th>规格型号</th>
+                        <th>日租金</th>
+                        <th>押金</th>
+                        <th>状态</th>
+                        <th>位置</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tool in tools %}
+                    <tr>
+                        <td><span class="fw-bold">{{ tool.tool_code }}</span></td>
+                        <td>{{ tool.tool_name }}</td>
+                        <td>{{ tool.category }}</td>
+                        <td>{{ tool.specification or '-' }}</td>
+                        <td>¥{{ tool.daily_rent }}</td>
+                        <td>¥{{ tool.deposit }}</td>
+                        <td>
+                            {% if tool.status == '可用' %}
+                            <span class="badge bg-success">{{ tool.status }}</span>
+                            {% elif tool.status == '租用中' %}
+                            <span class="badge bg-warning">{{ tool.status }}</span>
+                            {% elif tool.status == '维修中' %}
+                            <span class="badge bg-info">{{ tool.status }}</span>
+                            {% elif tool.status == '待维修' %}
+                            <span class="badge bg-danger">{{ tool.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ tool.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ tool.location or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('main.edit_tool', id=tool.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                            {% if tool.status == '可用' %}
+                            <form action="{{ url_for('main.delete_tool', id=tool.id) }}" method="POST" class="d-inline" onsubmit="return confirm('确定要删除这个工具吗？');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> 删除
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">暂无工具数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

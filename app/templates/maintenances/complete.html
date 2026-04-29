@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-gear"></i> 完成维修 - {{ maintenance.tool.tool_name }}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 维修信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">工具名称</label>
+                            <p class="fw-bold mb-0">{{ maintenance.tool.tool_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">维修类型</label>
+                            <p class="fw-bold mb-0">{{ maintenance.maintenance_type }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">维修日期</label>
+                            <p class="mb-0">{{ maintenance.maintenance_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">预计完成日期</label>
+                            <p class="mb-0">{{ maintenance.expected_completion_date.strftime('%Y-%m-%d') if maintenance.expected_completion_date else '-' }}</p>
+                        </div>
+                    </div>
+                    {% if maintenance.maintenance_company %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">维修单位</label>
+                            <p class="mb-0">{{ maintenance.maintenance_company }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">联系人</label>
+                            <p class="mb-0">{{ maintenance.contact_person or '-' }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="text-muted">维修描述</label>
+                        <p class="mb-0">{{ maintenance.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">实际完成日期</label>
+                                <input type="date" class="form-control" name="actual_completion_date" value="{{ today }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">实际维修费用 (元)</label>
+                                <input type="number" class="form-control" name="maintenance_cost" step="0.01" min="0" 
+                                    value="{{ maintenance.maintenance_cost }}" placeholder="请输入实际维修费用">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">维修完成备注</label>
+                            <textarea class="form-control" name="remarks" rows="3" placeholder="请输入维修完成情况和备注">{{ maintenance.remarks }}</textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 完成维修后，工具状态将自动恢复为"可用"
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 确认完成
+                            </button>
+                            <a href="{{ url_for('main.maintenances') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
