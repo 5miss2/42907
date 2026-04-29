@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-wallet2"></i> 收取押金 - {{ rental.rental_no }}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 押金信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">押金总金额</label>
+                            <p class="fw-bold mb-0">¥{{ rental.deposit_amount }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">已收押金</label>
+                            <p class="fw-bold mb-0">¥{{ rental.deposit_paid }}</p>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 待收押金：<strong>¥{{ remaining_deposit }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">收取金额 (元) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="amount" step="0.01" min="0" max="{{ remaining_deposit }}" 
+                                    value="{{ remaining_deposit }}" required placeholder="请输入收取金额">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">支付方式</label>
+                                <select class="form-select" name="payment_method">
+                                    <option value="">请选择支付方式</option>
+                                    <option value="现金">现金</option>
+                                    <option value="微信">微信</option>
+                                    <option value="支付宝">支付宝</option>
+                                    <option value="银行转账">银行转账</option>
+                                    <option value="刷卡">刷卡</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">收取日期</label>
+                                <input type="date" class="form-control" name="payment_date" value="{{ today }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">经办人</label>
+                                <input type="text" class="form-control" name="operator" placeholder="请输入经办人">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea class="form-control" name="remarks" rows="2" placeholder="请输入备注信息"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 确认收取
+                            </button>
+                            <a href="{{ url_for('main.rental_detail', id=rental.id) }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

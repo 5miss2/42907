@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-people"></i> {% if customer %}编辑客户{% else %}添加客户{% endif %}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">客户名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="customer_name" required
+                                    value="{{ customer.customer_name if customer else '' }}" placeholder="请输入客户名称">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">联系电话</label>
+                                <input type="text" class="form-control" name="phone"
+                                    value="{{ customer.phone if customer else '' }}" placeholder="请输入联系电话">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">身份证号</label>
+                                <input type="text" class="form-control" name="id_card"
+                                    value="{{ customer.id_card if customer else '' }}" placeholder="请输入身份证号">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">联系人</label>
+                                <input type="text" class="form-control" name="contact_person"
+                                    value="{{ customer.contact_person if customer else '' }}" placeholder="请输入联系人">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">地址</label>
+                            <input type="text" class="form-control" name="address"
+                                value="{{ customer.address if customer else '' }}" placeholder="请输入地址">
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存
+                            </button>
+                            <a href="{{ url_for('main.customers') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

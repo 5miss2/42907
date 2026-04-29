@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-wrench"></i> 工具详情 - {{ tool.tool_name }}</h3>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.edit_tool', id=tool.id) }}" class="btn btn-primary">
+            <i class="bi bi-pencil"></i> 编辑
+        </a>
+        <a href="{{ url_for('main.tools') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 基本信息</h5>
+                    <span class="badge 
+                        {% if tool.status == '可用' %}bg-success
+                        {% elif tool.status == '租用中' %}bg-warning
+                        {% elif tool.status == '维修中' %}bg-info
+                        {% elif tool.status == '待维修' %}bg-danger
+                        {% else %}bg-secondary{% endif %} fs-6">
+                        {{ tool.status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">工具编号</label>
+                            <p class="fw-bold mb-0">{{ tool.tool_code }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">工具名称</label>
+                            <p class="fw-bold mb-0">{{ tool.tool_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">类别</label>
+                            <p class="mb-0">{{ tool.category }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">规格型号</label>
+                            <p class="mb-0">{{ tool.specification or '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">单位</label>
+                            <p class="mb-0">{{ tool.unit }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">存放位置</label>
+                            <p class="mb-0">{{ tool.location or '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">日租金</label>
+                            <p class="mb-0 text-primary fw-bold">¥{{ "%.2f"|format(tool.daily_rent) }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">押金金额</label>
+                            <p class="mb-0 text-warning fw-bold">¥{{ "%.2f"|format(tool.deposit) }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">库存数量</label>
+                            <p class="mb-0">
+                                <span class="badge bg-secondary">{{ tool.stock_quantity }}</span>
+                                <span class="mx-1">/</span>
+                                <span class="badge {% if tool.available_quantity > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    可用 {{ tool.available_quantity }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-box-seam"></i> 采购信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">品牌</label>
+                            <p class="mb-0">{{ tool.brand or '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">生产厂家</label>
+                            <p class="mb-0">{{ tool.manufacturer or '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">序列号</label>
+                            <p class="mb-0">{{ tool.serial_number or '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">采购日期</label>
+                            <p class="mb-0">{{ tool.purchase_date.strftime('%Y-%m-%d') if tool.purchase_date else '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">采购价格</label>
+                            <p class="mb-0">{% if tool.purchase_price %}¥{{ "%.2f"|format(tool.purchase_price) }}{% else %}-{% endif %}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">供应商</label>
+                            <p class="mb-0">{{ tool.supplier or '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">质保期</label>
+                            <p class="mb-0">{{ tool.warranty_period or '-' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> 维护信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">最后维护日期</label>
+                            <p class="mb-0">{{ tool.last_maintenance_date.strftime('%Y-%m-%d') if tool.last_maintenance_date else '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">下次维护日期</label>
+                            <p class="mb-0">{{ tool.next_maintenance_date.strftime('%Y-%m-%d') if tool.next_maintenance_date else '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted small">维护周期</label>
+                            <p class="mb-0">{{ tool.maintenance_cycle_days }} 天</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if tool.description %}
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-file-text"></i> 描述说明</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ tool.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up"></i> 使用统计</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">总租用次数</span>
+                            <span class="fw-bold fs-4">{{ total_rentals }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">总租金收入</span>
+                            <span class="fw-bold fs-4 text-success">¥{{ "%.2f"|format(total_revenue) }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">总维修次数</span>
+                            <span class="fw-bold fs-4">{{ total_maintenances }}</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">总维修费用</span>
+                            <span class="fw-bold fs-4 text-danger">¥{{ "%.2f"|format(total_maintenance_cost) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> 创建时间</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">创建时间</label>
+                        <p class="mb-0">{{ tool.create_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <div>
+                        <label class="text-muted small">最后更新</label>
+                        <p class="mb-0">{{ tool.update_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> 快捷操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('main.edit_tool', id=tool.id) }}" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> 编辑工具信息
+                        </a>
+                        {% if tool.status == '可用' %}
+                        <a href="{{ url_for('main.add_rental') }}?tool_id={{ tool.id }}" class="btn btn-success">
+                            <i class="bi bi-journal-plus"></i> 登记租用
+                        </a>
+                        {% endif %}
+                        {% if tool.status == '待维修' %}
+                        <a href="{{ url_for('main.add_maintenance') }}?tool_id={{ tool.id }}" class="btn btn-warning">
+                            <i class="bi bi-gear"></i> 安排维修
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('main.tools') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回工具列表
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-journal-text"></i> 历史租用记录</h5>
+            <span class="badge bg-secondary">{{ rentals|length }} 条记录</span>
+        </div>
+        <div class="card-body p-0">
+            {% if rentals %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>租用单号</th>
+                            <th>客户名称</th>
+                            <th>租用日期</th>
+                            <th>实际归还</th>
+                            <th>租用天数</th>
+                            <th>租金金额</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rental in rentals %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('main.rental_detail', id=rental.id) }}" class="fw-bold text-decoration-none">
+                                    {{ rental.rental_no }}
+                                </a>
+                            </td>
+                            <td>{{ rental.customer.customer_name }}</td>
+                            <td>{{ rental.rental_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ rental.actual_return_date.strftime('%Y-%m-%d') if rental.actual_return_date else '-' }}</td>
+                            <td>
+                                {% if rental.actual_return_date %}
+                                {{ (rental.actual_return_date - rental.rental_date).days }} 天
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td class="text-success">
+                                {% if rental.rental_amount %}
+                                ¥{{ "%.2f"|format(rental.rental_amount) }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if rental.status == '租用中' %}
+                                <span class="badge bg-warning">{{ rental.status }}</span>
+                                {% elif rental.status == '已归还' %}
+                                <span class="badge bg-success">{{ rental.status }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ rental.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('main.rental_detail', id=rental.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> 详情
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-1 d-block mb-3 opacity-25"></i>
+                暂无租用记录
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-gear"></i> 维修记录</h5>
+            <span class="badge bg-secondary">{{ maintenances|length }} 条记录</span>
+        </div>
+        <div class="card-body p-0">
+            {% if maintenances %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>维修类型</th>
+                            <th>维修日期</th>
+                            <th>预计完成</th>
+                            <th>实际完成</th>
+                            <th>维修单位</th>
+                            <th>维修费用</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for maintenance in maintenances %}
+                        <tr>
+                            <td>{{ maintenance.maintenance_type }}</td>
+                            <td>{{ maintenance.maintenance_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ maintenance.expected_completion_date.strftime('%Y-%m-%d') if maintenance.expected_completion_date else '-' }}</td>
+                            <td>{{ maintenance.actual_completion_date.strftime('%Y-%m-%d') if maintenance.actual_completion_date else '-' }}</td>
+                            <td>{{ maintenance.maintenance_company or '-' }}</td>
+                            <td class="text-danger">
+                                {% if maintenance.maintenance_cost %}
+                                ¥{{ "%.2f"|format(maintenance.maintenance_cost) }}
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if maintenance.status == '维修中' %}
+                                <span class="badge bg-info">{{ maintenance.status }}</span>
+                                {% elif maintenance.status == '已完成' %}
+                                <span class="badge bg-success">{{ maintenance.status }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ maintenance.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-1 d-block mb-3 opacity-25"></i>
+                暂无维修记录
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
