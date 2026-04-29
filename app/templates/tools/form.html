@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-wrench"></i> {% if tool %}编辑工具{% else %}添加工具{% endif %}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">工具编号 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="tool_code" required
+                                    value="{{ tool.tool_code if tool else '' }}" placeholder="请输入工具编号">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">工具名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="tool_name" required
+                                    value="{{ tool.tool_name if tool else '' }}" placeholder="请输入工具名称">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">类别 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">请选择类别</option>
+                                    <option value="电动工具" {% if tool and tool.category == '电动工具' %}selected{% endif %}>电动工具</option>
+                                    <option value="手动工具" {% if tool and tool.category == '手动工具' %}selected{% endif %}>手动工具</option>
+                                    <option value="测量工具" {% if tool and tool.category == '测量工具' %}selected{% endif %}>测量工具</option>
+                                    <option value="液压工具" {% if tool and tool.category == '液压工具' %}selected{% endif %}>液压工具</option>
+                                    <option value="起重工具" {% if tool and tool.category == '起重工具' %}selected{% endif %}>起重工具</option>
+                                    <option value="其他" {% if tool and tool.category == '其他' %}selected{% endif %}>其他</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">规格型号</label>
+                                <input type="text" class="form-control" name="specification"
+                                    value="{{ tool.specification if tool else '' }}" placeholder="请输入规格型号">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">单位</label>
+                                <select class="form-select" name="unit">
+                                    <option value="台" {% if tool and tool.unit == '台' %}selected{% endif %}>台</option>
+                                    <option value="套" {% if tool and tool.unit == '套' %}selected{% endif %}>套</option>
+                                    <option value="个" {% if tool and tool.unit == '个' %}selected{% endif %}>个</option>
+                                    <option value="件" {% if tool and tool.unit == '件' %}selected{% endif %}>件</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">日租金 (元) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="daily_rent" step="0.01" min="0" required
+                                    value="{{ tool.daily_rent if tool else '' }}" placeholder="请输入日租金">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">押金 (元) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="deposit" step="0.01" min="0" required
+                                    value="{{ tool.deposit if tool else '' }}" placeholder="请输入押金">
+                            </div>
+                        </div>
+
+                        {% if tool %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">状态</label>
+                                <select class="form-select" name="status">
+                                    <option value="可用" {% if tool.status == '可用' %}selected{% endif %}>可用</option>
+                                    <option value="租用中" {% if tool.status == '租用中' %}selected{% endif %}>租用中</option>
+                                    <option value="维修中" {% if tool.status == '维修中' %}selected{% endif %}>维修中</option>
+                                    <option value="待维修" {% if tool.status == '待维修' %}selected{% endif %}>待维修</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">存放位置</label>
+                                <input type="text" class="form-control" name="location"
+                                    value="{{ tool.location if tool else '' }}" placeholder="请输入存放位置">
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="mb-3">
+                            <label class="form-label">存放位置</label>
+                            <input type="text" class="form-control" name="location"
+                                value="{{ tool.location if tool else '' }}" placeholder="请输入存放位置">
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label">描述说明</label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="请输入工具描述">{{ tool.description if tool else '' }}</textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存
+                            </button>
+                            <a href="{{ url_for('main.tools') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

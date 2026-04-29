@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-journal-text"></i> 新增租用登记</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" id="rentalForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">选择工具 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="tool_id" id="toolSelect" required>
+                                    <option value="">请选择可用工具</option>
+                                    {% for tool in available_tools %}
+                                    <option value="{{ tool.id }}" data-daily-rent="{{ tool.daily_rent }}" data-deposit="{{ tool.deposit }}">
+                                        {{ tool.tool_name }} ({{ tool.tool_code }}) - ¥{{ tool.daily_rent }}/天
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">选择客户 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="customer_id" required>
+                                    <option value="">请选择客户</option>
+                                    {% for customer in customers %}
+                                    <option value="{{ customer.id }}">{{ customer.customer_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">租用数量</label>
+                                <input type="number" class="form-control" name="rental_quantity" id="quantityInput" value="1" min="1">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">租用日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="rental_date" value="{{ today }}" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">预计归还日期</label>
+                                <input type="date" class="form-control" name="expected_return_date" id="expectedReturnDate">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">日租金</label>
+                                <input type="text" class="form-control" id="dailyRentDisplay" value="¥0.00" readonly>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">押金金额</label>
+                                <input type="text" class="form-control" id="depositDisplay" value="¥0.00" readonly>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">经办人</label>
+                                <input type="text" class="form-control" name="operator" placeholder="请输入经办人">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea class="form-control" name="remarks" rows="2" placeholder="请输入备注信息"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 提交租用
+                            </button>
+                            <a href="{{ url_for('main.rentals') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('toolSelect').addEventListener('change', function() {
+    updateRentalInfo();
+});
+
+document.getElementById('quantityInput').addEventListener('change', function() {
+    updateRentalInfo();
+});
+
+function updateRentalInfo() {
+    const toolSelect = document.getElementById('toolSelect');
+    const quantityInput = document.getElementById('quantityInput');
+    const dailyRentDisplay = document.getElementById('dailyRentDisplay');
+    const depositDisplay = document.getElementById('depositDisplay');
+    
+    if (toolSelect.value) {
+        const selectedOption = toolSelect.options[toolSelect.selectedIndex];
+        const dailyRent = parseFloat(selectedOption.dataset.dailyRent);
+        const deposit = parseFloat(selectedOption.dataset.deposit);
+        const quantity = parseInt(quantityInput.value) || 1;
+        
+        dailyRentDisplay.value = '¥' + dailyRent.toFixed(2);
+        depositDisplay.value = '¥' + (deposit * quantity).toFixed(2);
+    } else {
+        dailyRentDisplay.value = '¥0.00';
+        depositDisplay.value = '¥0.00';
+    }
+}
+
+document.getElementById('rentalForm').addEventListener('submit', function(e) {
+    const toolSelect = document.getElementById('toolSelect');
+    const customerSelect = document.querySelector('select[name="customer_id"]');
+    
+    if (!toolSelect.value) {
+        alert('请选择工具');
+        e.preventDefault();
+        return false;
+    }
+    
+    if (!customerSelect.value) {
+        alert('请选择客户');
+        e.preventDefault();
+        return false;
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}

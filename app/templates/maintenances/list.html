@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-gear"></i> 维修管理</h3>
+    <a href="{{ url_for('main.add_maintenance') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 新增维修
+    </a>
+</div>
+
+<div class="container-fluid">
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('main.maintenances') }}" class="btn {{ 'btn-primary' if current_status == '全部' else 'btn-outline-primary' }}">全部</a>
+                <a href="{{ url_for('main.maintenances', status='维修中') }}" class="btn {{ 'btn-primary' if current_status == '维修中' else 'btn-outline-primary' }}">维修中</a>
+                <a href="{{ url_for('main.maintenances', status='已完成') }}" class="btn {{ 'btn-primary' if current_status == '已完成' else 'btn-outline-primary' }}">已完成</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>工具名称</th>
+                        <th>维修类型</th>
+                        <th>维修日期</th>
+                        <th>预计完成</th>
+                        <th>实际完成</th>
+                        <th>维修费用</th>
+                        <th>维修单位</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for maintenance in maintenances %}
+                    <tr>
+                        <td><span class="fw-bold">{{ maintenance.tool.tool_name }}</span></td>
+                        <td>{{ maintenance.maintenance_type }}</td>
+                        <td>{{ maintenance.maintenance_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ maintenance.expected_completion_date.strftime('%Y-%m-%d') if maintenance.expected_completion_date else '-' }}</td>
+                        <td>{{ maintenance.actual_completion_date.strftime('%Y-%m-%d') if maintenance.actual_completion_date else '-' }}</td>
+                        <td>¥{{ maintenance.maintenance_cost }}</td>
+                        <td>{{ maintenance.maintenance_company or '-' }}</td>
+                        <td>
+                            {% if maintenance.status == '维修中' %}
+                            <span class="badge bg-info">{{ maintenance.status }}</span>
+                            {% elif maintenance.status == '已完成' %}
+                            <span class="badge bg-success">{{ maintenance.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ maintenance.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if maintenance.status == '维修中' %}
+                            <a href="{{ url_for('main.complete_maintenance', id=maintenance.id) }}" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-check-circle"></i> 完成
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">暂无维修记录</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
