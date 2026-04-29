@@ -34,49 +34,167 @@ def index():
                          today_rentals=today_rentals,
                          recent_rentals=recent_rentals)
 
+def parse_date(date_str):
+    if not date_str:
+        return None
+    try:
+        return datetime.strptime(date_str, '%Y-%m-%d').date()
+    except (ValueError, TypeError):
+        return None
+
 @main.route('/tools')
 def tools():
-    tools = Tool.query.all()
-    return render_template('tools/list.html', tools=tools)
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 20, type=int)
+    
+    search = request.args.get('search', '').strip()
+    category_filter = request.args.get('category', '')
+    status_filter = request.args.get('status', '')
+    
+    query = Tool.query
+    
+    if search:
+        query = query.filter(
+            db.or_(
+                Tool.tool_code.ilike(f'%{search}%'),
+                Tool.tool_name.ilike(f'%{search}%'),
+                Tool.specification.ilike(f'%{search}%'),
+                Tool.brand.ilike(f'%{search}%'),
+                Tool.serial_number.ilike(f'%{search}%')
+            )
+        )
+    
+    if category_filter:
+        query = query.filter_by(category=category_filter)
+    
+    if status_filter:
+        query = query.filter_by(status=status_filter)
+    
+    query = query.order_by(Tool.update_time.desc(), Tool.create_time.desc())
+    
+    categories = db.session.query(Tool.category).distinct().order_by(Tool.category).all()
+    categories = [c[0] for c in categories]
+    
+    pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+    tools = pagination.items
+    
+    return render_template('tools/list.html', 
+                         tools=tools,
+                         pagination=pagination,
+                         search=search,
+                         category_filter=category_filter,
+                         status_filter=status_filter,
+                         categories=categories)
+
+@main.route('/tools/<int:id>')
+def tool_detail(id):
+    tool = Tool.query.get_or_404(id)
+    
+    rentals = Rental.query.options(
+        joinedload(Rental.customer)
+    ).filter_by(tool_id=id).order_by(Rental.rental_date.desc()).all()
+    
+    maintenances = Maintenance.query.filter_by(tool_id=id).order_by(Maintenance.maintenance_date.desc()).all()
+    
+    total_rentals = len(rentals)
+    total_maintenances = len(maintenances)
+    total_revenue = sum(r.rental_amount for r in rentals if r.rental_amount)
+    total_maintenance_cost = sum(m.maintenance_cost for m in maintenances)
+    
+    return render_template('tools/detail.html',
+                         tool=tool,
+                         rentals=rentals,
+                         maintenances=maintenances,
+                         total_rentals=total_rentals,
+                         total_maintenances=total_maintenances,
+                         total_revenue=total_revenue,
+                         total_maintenance_cost=total_maintenance_cost)
 
 @main.route('/tools/add', methods=['GET', 'POST'])
 def add_tool():
     if request.method == 'POST':
+        existing_tool = Tool.query.filter_by(tool_code=request.form.get('tool_code')).first()
+        if existing_tool:
+            flash('工具编号已存在，请使用其他编号！', 'error')
+            return redirect(url_for('main.add_tool'))
+        
+        stock_quantity = int(request.form.get('stock_quantity', 1))
         tool = Tool(
             tool_code=request.form.get('tool_code'),
             tool_name=request.form.get('tool_name'),
             category=request.form.get('category'),
             specification=request.form.get('specification'),
-            unit=request.form.get('unit'),
+            unit=request.form.get('unit', '台'),
             daily_rent=float(request.form.get('daily_rent', 0)),
             deposit=float(request.form.get('deposit', 0)),
             status=request.form.get('status', '可用'),
             location=request.form.get('location'),
-            description=request.form.get('description')
+            description=request.form.get('description'),
+            
+            stock_quantity=stock_quantity,
+            available_quantity=stock_quantity,
+            
+            brand=request.form.get('brand'),
+            manufacturer=request.form.get('manufacturer'),
+            serial_number=request.form.get('serial_number'),
+            
+            purchase_date=parse_date(request.form.get('purchase_date')),
+            purchase_price=float(request.form.get('purchase_price', 0)) if request.form.get('purchase_price') else None,
+            supplier=request.form.get('supplier'),
+            warranty_period=request.form.get('warranty_period'),
+            
+            maintenance_cycle_days=int(request.form.get('maintenance_cycle_days', 90)) if request.form.get('maintenance_cycle_days') else 90,
+            image_url=request.form.get('image_url')
         )
         db.session.add(tool)
         db.session.commit()
         flash('工具添加成功！', 'success')
-        return redirect(url_for('main.tools'))
+        return redirect(url_for('main.tool_detail', id=tool.id))
     return render_template('tools/form.html', tool=None)
 
 @main.route('/tools/edit/<int:id>', methods=['GET', 'POST'])
 def edit_tool(id):
     tool = Tool.query.get_or_404(id)
     if request.method == 'POST':
-        tool.tool_code = request.form.get('tool_code')
+        new_code = request.form.get('tool_code')
+        if new_code != tool.tool_code:
+            existing_tool = Tool.query.filter_by(tool_code=new_code).first()
+            if existing_tool:
+                flash('工具编号已存在，请使用其他编号！', 'error')
+                return redirect(url_for('main.edit_tool', id=id))
+        
+        tool.tool_code = new_code
         tool.tool_name = request.form.get('tool_name')
         tool.category = request.form.get('category')
         tool.specification = request.form.get('specification')
-        tool.unit = request.form.get('unit')
+        tool.unit = request.form.get('unit', '台')
         tool.daily_rent = float(request.form.get('daily_rent', 0))
         tool.deposit = float(request.form.get('deposit', 0))
         tool.status = request.form.get('status', '可用')
         tool.location = request.form.get('location')
         tool.description = request.form.get('description')
+        
+        new_stock = int(request.form.get('stock_quantity', 1))
+        if new_stock != tool.stock_quantity:
+            stock_diff = new_stock - tool.stock_quantity
+            tool.available_quantity = max(0, tool.available_quantity + stock_diff)
+            tool.stock_quantity = new_stock
+        
+        tool.brand = request.form.get('brand')
+        tool.manufacturer = request.form.get('manufacturer')
+        tool.serial_number = request.form.get('serial_number')
+        
+        tool.purchase_date = parse_date(request.form.get('purchase_date'))
+        tool.purchase_price = float(request.form.get('purchase_price', 0)) if request.form.get('purchase_price') else None
+        tool.supplier = request.form.get('supplier')
+        tool.warranty_period = request.form.get('warranty_period')
+        
+        tool.maintenance_cycle_days = int(request.form.get('maintenance_cycle_days', 90)) if request.form.get('maintenance_cycle_days') else 90
+        tool.image_url = request.form.get('image_url')
+        
         db.session.commit()
         flash('工具信息更新成功！', 'success')
-        return redirect(url_for('main.tools'))
+        return redirect(url_for('main.tool_detail', id=tool.id))
     return render_template('tools/form.html', tool=tool)
 
 @main.route('/tools/delete/<int:id>', methods=['POST'])
@@ -84,7 +202,7 @@ def delete_tool(id):
     tool = Tool.query.get_or_404(id)
     if tool.rentals.count() > 0:
         flash('该工具已有租用记录，无法删除！', 'error')
-        return redirect(url_for('main.tools'))
+        return redirect(url_for('main.tool_detail', id=id))
     db.session.delete(tool)
     db.session.commit()
     flash('工具删除成功！', 'success')

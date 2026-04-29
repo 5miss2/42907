@@ -13,6 +13,25 @@ class Tool(db.Model):
     status = db.Column(db.String(20), default='可用')
     location = db.Column(db.String(100))
     description = db.Column(db.Text)
+    
+    stock_quantity = db.Column(db.Integer, default=1)
+    available_quantity = db.Column(db.Integer, default=1)
+    
+    brand = db.Column(db.String(100))
+    manufacturer = db.Column(db.String(100))
+    serial_number = db.Column(db.String(100))
+    
+    purchase_date = db.Column(db.Date)
+    purchase_price = db.Column(db.Float)
+    supplier = db.Column(db.String(100))
+    warranty_period = db.Column(db.String(50))
+    
+    last_maintenance_date = db.Column(db.Date)
+    next_maintenance_date = db.Column(db.Date)
+    maintenance_cycle_days = db.Column(db.Integer, default=90)
+    
+    image_url = db.Column(db.String(500))
+    
     create_time = db.Column(db.DateTime, default=datetime.utcnow)
     update_time = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
