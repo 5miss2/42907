@@ -47,6 +47,7 @@
             <div class="card">
                 <div class="card-body">
                     <form method="POST" id="returnForm">
+                        {{ csrf_token() }}
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">归还日期 <span class="text-danger">*</span></label>

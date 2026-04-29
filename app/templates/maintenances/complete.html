@@ -55,6 +55,7 @@
             <div class="card">
                 <div class="card-body">
                     <form method="POST">
+                        {{ csrf_token() }}
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">实际完成日期</label>

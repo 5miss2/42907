@@ -134,6 +134,7 @@
                                     {% if tool.status == '可用' and tool.rentals.count() == 0 %}
                                     <form action="{{ url_for('main.delete_tool', id=tool.id) }}" method="POST" class="d-inline" 
                                         onsubmit="return confirm('确定要删除工具「{{ tool.tool_name }}」吗？此操作不可撤销。');">
+                                        {{ csrf_token() }}
                                         <button type="submit" class="btn btn-outline-danger" title="删除">
                                             <i class="bi bi-trash"></i>
                                         </button>
