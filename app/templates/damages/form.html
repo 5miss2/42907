@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-exclamation-triangle"></i> 登记损坏 - {{ rental.rental_no }}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 租用信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">工具名称</label>
+                            <p class="fw-bold mb-0">{{ rental.tool.tool_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">客户名称</label>
+                            <p class="fw-bold mb-0">{{ rental.customer.customer_name }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用日期</label>
+                            <p class="mb-0">{{ rental.rental_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用数量</label>
+                            <p class="mb-0">{{ rental.rental_quantity }} {{ rental.tool.unit }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">押金金额</label>
+                            <p class="mb-0">¥{{ rental.deposit_amount }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {{ csrf_token() }}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">损坏日期</label>
+                                <input type="date" class="form-control" name="damage_date" value="{{ today }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">损坏类型</label>
+                                <select class="form-select" name="damage_type">
+                                    <option value="">请选择损坏类型</option>
+                                    <option value="外观损坏">外观损坏</option>
+                                    <option value="功能损坏">功能损坏</option>
+                                    <option value="零件损坏">零件损坏</option>
+                                    <option value="丢失">丢失</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">损坏程度</label>
+                                <select class="form-select" name="damage_level">
+                                    <option value="">请选择损坏程度</option>
+                                    <option value="轻微">轻微</option>
+                                    <option value="中等">中等</option>
+                                    <option value="严重">严重</option>
+                                    <option value="报废">报废</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">责任方</label>
+                                <select class="form-select" name="responsible_party">
+                                    <option value="">请选择责任方</option>
+                                    <option value="客户">客户</option>
+                                    <option value="我方">我方</option>
+                                    <option value="第三方">第三方</option>
+                                    <option value="自然损坏">自然损坏</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">预估赔偿金额 (元)</label>
+                                <input type="number" class="form-control" name="compensation_amount" step="0.01" min="0" value="0" placeholder="请输入预估赔偿金额">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">经办人</label>
+                                <input type="text" class="form-control" name="operator" placeholder="请输入经办人">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">损坏描述 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="damage_description" rows="4" required placeholder="请详细描述损坏情况"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea class="form-control" name="remarks" rows="2" placeholder="请输入备注信息"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 提交登记
+                            </button>
+                            <a href="{{ url_for('main.rental_detail', id=rental.id) }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

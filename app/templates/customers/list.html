@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-people"></i> 客户管理</h3>
+    <a href="{{ url_for('main.add_customer') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 添加客户
+    </a>
+</div>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>客户名称</th>
+                        <th>联系电话</th>
+                        <th>身份证号</th>
+                        <th>地址</th>
+                        <th>联系人</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td><span class="fw-bold">{{ customer.customer_name }}</span></td>
+                        <td>{{ customer.phone or '-' }}</td>
+                        <td>{{ customer.id_card or '-' }}</td>
+                        <td>{{ customer.address or '-' }}</td>
+                        <td>{{ customer.contact_person or '-' }}</td>
+                        <td>{{ customer.create_time.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('main.edit_customer', id=customer.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">暂无客户数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

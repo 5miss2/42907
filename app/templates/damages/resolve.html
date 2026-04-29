@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-exclamation-triangle"></i> 处理损坏定责</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 损坏信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">租用单号</label>
+                            <p class="fw-bold mb-0">{{ damage.rental.rental_no }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">工具名称</label>
+                            <p class="fw-bold mb-0">{{ damage.rental.tool.tool_name }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">客户名称</label>
+                            <p class="mb-0">{{ damage.rental.customer.customer_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">损坏日期</label>
+                            <p class="mb-0">{{ damage.damage_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">损坏类型</label>
+                            <p class="mb-0">{{ damage.damage_type or '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">损坏程度</label>
+                            <p class="mb-0">{{ damage.damage_level or '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">责任方</label>
+                            <p class="mb-0">{{ damage.responsible_party or '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">损坏描述</label>
+                        <p class="mb-0">{{ damage.damage_description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {{ csrf_token() }}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">处理状态</label>
+                                <select class="form-select" name="status">
+                                    <option value="待处理" {% if damage.status == '待处理' %}selected{% endif %}>待处理</option>
+                                    <option value="处理中" {% if damage.status == '处理中' %}selected{% endif %}>处理中</option>
+                                    <option value="已处理" {% if damage.status == '已处理' %}selected{% endif %}>已处理</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">赔偿金额 (元)</label>
+                                <input type="number" class="form-control" name="compensation_paid" step="0.01" min="0" 
+                                    value="{{ damage.compensation_paid }}" placeholder="请输入实际赔偿金额">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">处理备注</label>
+                            <textarea class="form-control" name="remarks" rows="3" placeholder="请输入处理结果和备注">{{ damage.remarks }}</textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存处理
+                            </button>
+                            <a href="{{ url_for('main.damages') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

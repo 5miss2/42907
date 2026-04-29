@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h3><i class="bi bi-journal-text"></i> 租用详情 - {{ rental.rental_no }}</h3>
+    <div class="d-flex gap-2">
+        {% if rental.status == '租用中' %}
+        <a href="{{ url_for('main.collect_deposit', rental_id=rental.id) }}" class="btn btn-warning">
+            <i class="bi bi-wallet2"></i> 收取押金
+        </a>
+        <a href="{{ url_for('main.add_damage', rental_id=rental.id) }}" class="btn btn-danger">
+            <i class="bi bi-exclamation-triangle"></i> 登记损坏
+        </a>
+        <a href="{{ url_for('main.return_tool', id=rental.id) }}" class="btn btn-success">
+            <i class="bi bi-arrow-return-left"></i> 归还工具
+        </a>
+        {% endif %}
+        <a href="{{ url_for('main.rentals') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 基本信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">租用单号</label>
+                            <p class="fw-bold mb-0">{{ rental.rental_no }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">状态</label>
+                            <p class="mb-0">
+                                {% if rental.status == '租用中' %}
+                                <span class="badge bg-warning">{{ rental.status }}</span>
+                                {% elif rental.status == '已归还' %}
+                                <span class="badge bg-success">{{ rental.status }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ rental.status }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">工具名称</label>
+                            <p class="mb-0">{{ rental.tool.tool_name }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted">客户名称</label>
+                            <p class="mb-0">{{ rental.customer.customer_name }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用数量</label>
+                            <p class="mb-0">{{ rental.rental_quantity }} {{ rental.tool.unit }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">日租金</label>
+                            <p class="mb-0">¥{{ rental.daily_rent }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">押金金额</label>
+                            <p class="mb-0">¥{{ rental.deposit_amount }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用日期</label>
+                            <p class="mb-0">{{ rental.rental_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">预计归还日期</label>
+                            <p class="mb-0">{{ rental.expected_return_date.strftime('%Y-%m-%d') if rental.expected_return_date else '-' }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">实际归还日期</label>
+                            <p class="mb-0">{{ rental.actual_return_date.strftime('%Y-%m-%d') if rental.actual_return_date else '-' }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">已收押金</label>
+                            <p class="mb-0">¥{{ rental.deposit_paid }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租金总额</label>
+                            <p class="mb-0">¥{{ rental.rental_amount }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">经办人</label>
+                            <p class="mb-0">{{ rental.operator or '-' }}</p>
+                        </div>
+                    </div>
+                    {% if rental.remarks %}
+                    <div class="mb-3">
+                        <label class="text-muted">备注</label>
+                        <p class="mb-0">{{ rental.remarks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-wrench"></i> 工具信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted">工具编号</label>
+                        <p class="mb-0">{{ rental.tool.tool_code }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">工具名称</label>
+                        <p class="mb-0">{{ rental.tool.tool_name }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">类别</label>
+                        <p class="mb-0">{{ rental.tool.category }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">规格型号</label>
+                        <p class="mb-0">{{ rental.tool.specification or '-' }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted">当前状态</label>
+                        <p class="mb-0">
+                            {% if rental.tool.status == '可用' %}
+                            <span class="badge bg-success">{{ rental.tool.status }}</span>
+                            {% elif rental.tool.status == '租用中' %}
+                            <span class="badge bg-warning">{{ rental.tool.status }}</span>
+                            {% elif rental.tool.status == '维修中' %}
+                            <span class="badge bg-info">{{ rental.tool.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ rental.tool.status }}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if deposits %}
+    <div class="card mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-wallet2"></i> 押金记录</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>收取日期</th>
+                        <th>类型</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>退款金额</th>
+                        <th>状态</th>
+                        <th>经办人</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deposit in deposits %}
+                    <tr>
+                        <td>{{ deposit.payment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ deposit.deposit_type }}</td>
+                        <td>¥{{ deposit.amount }}</td>
+                        <td>{{ deposit.payment_method or '-' }}</td>
+                        <td>¥{{ deposit.refund_amount }}</td>
+                        <td>
+                            {% if deposit.status == '已收取' %}
+                            <span class="badge bg-warning">{{ deposit.status }}</span>
+                            {% elif deposit.status == '已退还' %}
+                            <span class="badge bg-success">{{ deposit.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ deposit.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ deposit.operator or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if returns %}
+    <div class="card mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-arrow-return-left"></i> 归还记录</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>归还日期</th>
+                        <th>归还数量</th>
+                        <th>归还状态</th>
+                        <th>租用天数</th>
+                        <th>租金金额</th>
+                        <th>其他费用</th>
+                        <th>总计金额</th>
+                        <th>押金退还</th>
+                        <th>经办人</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for return in returns %}
+                    <tr>
+                        <td>{{ return.return_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ return.return_quantity }}</td>
+                        <td>
+                            {% if return.return_status == '正常' %}
+                            <span class="badge bg-success">{{ return.return_status }}</span>
+                            {% elif return.return_status == '损坏' %}
+                            <span class="badge bg-danger">{{ return.return_status }}</span>
+                            {% else %}
+                            <span class="badge bg-warning">{{ return.return_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ return.rental_days }} 天</td>
+                        <td>¥{{ return.rental_amount }}</td>
+                        <td>¥{{ return.additional_charges }}</td>
+                        <td>¥{{ return.total_amount }}</td>
+                        <td>¥{{ return.deposit_refund }}</td>
+                        <td>{{ return.operator or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if damages %}
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> 损坏记录</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>损坏日期</th>
+                        <th>损坏类型</th>
+                        <th>损坏程度</th>
+                        <th>责任方</th>
+                        <th>赔偿金额</th>
+                        <th>已付赔偿</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for damage in damages %}
+                    <tr>
+                        <td>{{ damage.damage_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ damage.damage_type or '-' }}</td>
+                        <td>{{ damage.damage_level or '-' }}</td>
+                        <td>{{ damage.responsible_party or '-' }}</td>
+                        <td>¥{{ damage.compensation_amount }}</td>
+                        <td>¥{{ damage.compensation_paid }}</td>
+                        <td>
+                            {% if damage.status == '待处理' %}
+                            <span class="badge bg-warning">{{ damage.status }}</span>
+                            {% elif damage.status == '处理中' %}
+                            <span class="badge bg-info">{{ damage.status }}</span>
+                            {% elif damage.status == '已处理' %}
+                            <span class="badge bg-success">{{ damage.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ damage.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if damage.status != '已处理' %}
+                            <a href="{{ url_for('main.resolve_damage', id=damage.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> 处理
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

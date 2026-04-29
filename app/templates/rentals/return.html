@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-arrow-return-left"></i> 归还验收 - {{ rental.rental_no }}</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> 租用信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">工具名称</label>
+                            <p class="fw-bold mb-0">{{ rental.tool.tool_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">客户名称</label>
+                            <p class="fw-bold mb-0">{{ rental.customer.customer_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用数量</label>
+                            <p class="fw-bold mb-0">{{ rental.rental_quantity }} {{ rental.tool.unit }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">租用日期</label>
+                            <p class="mb-0">{{ rental.rental_date.strftime('%Y-%m-%d') }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">日租金</label>
+                            <p class="mb-0">¥{{ rental.daily_rent }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-muted">已收押金</label>
+                            <p class="mb-0">¥{{ rental.deposit_paid }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" id="returnForm">
+                        {{ csrf_token() }}
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">归还日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="return_date" value="{{ today }}" id="returnDate" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">归还数量</label>
+                                <input type="number" class="form-control" name="return_quantity" value="{{ rental.rental_quantity }}" min="1" max="{{ rental.rental_quantity }}" id="returnQuantity">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">归还状态 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="return_status" id="returnStatus" required>
+                                    <option value="正常">正常</option>
+                                    <option value="损坏">损坏</option>
+                                    <option value="部分损坏">部分损坏</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">租用天数</label>
+                                <input type="text" class="form-control" id="rentalDaysDisplay" value="{{ estimated_days }} 天" readonly>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">预估租金</label>
+                                <input type="text" class="form-control" id="estimatedRentDisplay" value="¥{{ estimated_amount }}" readonly>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">其他费用</label>
+                                <input type="number" class="form-control" name="additional_charges" id="additionalCharges" step="0.01" min="0" value="0" placeholder="如：损坏赔偿等">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">押金退还</label>
+                                <input type="number" class="form-control" name="deposit_refund" id="depositRefund" step="0.01" min="0" max="{{ rental.deposit_paid }}" value="{{ rental.deposit_paid }}" placeholder="押金退还金额">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">经办人</label>
+                                <input type="text" class="form-control" name="operator" placeholder="请输入经办人">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">验收结果</label>
+                            <textarea class="form-control" name="inspection_results" id="inspectionResults" rows="3" placeholder="请详细描述验收结果"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea class="form-control" name="remarks" rows="2" placeholder="请输入备注信息"></textarea>
+                        </div>
+
+                        <div class="alert alert-info" id="totalAmountAlert">
+                            <div class="d-flex justify-content-between">
+                                <span><i class="bi bi-info-circle"></i> 预估总金额：</span>
+                                <span class="fw-bold" id="totalAmountDisplay">¥{{ estimated_amount }}</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 确认归还
+                            </button>
+                            <a href="{{ url_for('main.rental_detail', id=rental.id) }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 取消
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const rentalDate = new Date('{{ rental.rental_date.strftime("%Y-%m-%d") }}');
+const dailyRent = {{ rental.daily_rent }};
+const rentalQuantity = {{ rental.rental_quantity }};
+
+function calculateRentalDays() {
+    const returnDate = new Date(document.getElementById('returnDate').value);
+    const timeDiff = returnDate - rentalDate;
+    let rentalDays = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    if (rentalDays < 1) rentalDays = 1;
+    return rentalDays;
+}
+
+function updateCalculations() {
+    const rentalDays = calculateRentalDays();
+    const returnQuantity = parseInt(document.getElementById('returnQuantity').value) || rentalQuantity;
+    const additionalCharges = parseFloat(document.getElementById('additionalCharges').value) || 0;
+    
+    const rentAmount = dailyRent * rentalDays * returnQuantity;
+    const totalAmount = rentAmount + additionalCharges;
+    
+    document.getElementById('rentalDaysDisplay').value = rentalDays + ' 天';
+    document.getElementById('estimatedRentDisplay').value = '¥' + rentAmount.toFixed(2);
+    document.getElementById('totalAmountDisplay').textContent = '¥' + totalAmount.toFixed(2);
+}
+
+document.getElementById('returnDate').addEventListener('change', updateCalculations);
+document.getElementById('returnQuantity').addEventListener('change', updateCalculations);
+document.getElementById('additionalCharges').addEventListener('input', updateCalculations);
+
+document.getElementById('returnStatus').addEventListener('change', function() {
+    const status = this.value;
+    const inspectionResults = document.getElementById('inspectionResults');
+    
+    if (status === '损坏' || status === '部分损坏') {
+        inspectionResults.placeholder = '请详细描述损坏情况...';
+        inspectionResults.required = true;
+    } else {
+        inspectionResults.placeholder = '请详细描述验收结果';
+        inspectionResults.required = false;
+    }
+});
+
+document.getElementById('returnForm').addEventListener('submit', function(e) {
+    if (!confirm('确认完成归还验收？此操作不可撤销。')) {
+        e.preventDefault();
+        return false;
+    }
+    return true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+from datetime import datetime
+from decimal import Decimal
+from app import db
+
+class Tool(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    tool_code = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    tool_name = db.Column(db.String(100), nullable=False, index=True)
+    category = db.Column(db.String(50), nullable=False, index=True)
+    specification = db.Column(db.String(200))
+    unit = db.Column(db.String(20), default='台')
+    daily_rent = db.Column(db.Float, nullable=False, default=0.0)
+    deposit = db.Column(db.Float, nullable=False, default=0.0)
+    status = db.Column(db.String(20), default='可用', index=True)
+    location = db.Column(db.String(100), index=True)
+    description = db.Column(db.Text)
+    
+    stock_quantity = db.Column(db.Integer, default=1)
+    available_quantity = db.Column(db.Integer, default=1, index=True)
+    
+    brand = db.Column(db.String(100), index=True)
+    manufacturer = db.Column(db.String(100))
+    serial_number = db.Column(db.String(100), index=True)
+    
+    purchase_date = db.Column(db.Date)
+    purchase_price = db.Column(db.Float, default=0.0)
+    supplier = db.Column(db.String(100))
+    warranty_period = db.Column(db.String(50))
+    
+    last_maintenance_date = db.Column(db.Date)
+    next_maintenance_date = db.Column(db.Date, index=True)
+    maintenance_cycle_days = db.Column(db.Integer, default=90)
+    
+    image_url = db.Column(db.String(500))
+    
+    is_active = db.Column(db.Boolean, default=True, index=True)
+    
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    update_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), onupdate=lambda: datetime.utcnow())
+    
+    rentals = db.relationship('Rental', backref='tool', lazy='dynamic')
+    maintenances = db.relationship('Maintenance', backref='tool', lazy='dynamic')
+
+class Customer(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    customer_name = db.Column(db.String(100), nullable=False, index=True)
+    phone = db.Column(db.String(20), index=True)
+    id_card = db.Column(db.String(20), index=True)
+    address = db.Column(db.String(200))
+    contact_person = db.Column(db.String(100))
+    is_active = db.Column(db.Boolean, default=True, index=True)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    
+    rentals = db.relationship('Rental', backref='customer', lazy='dynamic')
+
+class Rental(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    rental_no = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    tool_id = db.Column(db.Integer, db.ForeignKey('tool.id'), nullable=False, index=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False, index=True)
+    rental_quantity = db.Column(db.Integer, default=1)
+    rental_date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.utcnow(), index=True)
+    expected_return_date = db.Column(db.DateTime, index=True)
+    actual_return_date = db.Column(db.DateTime, index=True)
+    daily_rent = db.Column(db.Float, nullable=False, default=0.0)
+    deposit_amount = db.Column(db.Float, nullable=False, default=0.0)
+    deposit_paid = db.Column(db.Float, default=0.0)
+    rental_amount = db.Column(db.Float, default=0.0)
+    status = db.Column(db.String(20), default='租用中', index=True)
+    operator = db.Column(db.String(50))
+    remarks = db.Column(db.Text)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    update_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), onupdate=lambda: datetime.utcnow())
+    
+    deposits = db.relationship('Deposit', backref='rental', lazy='dynamic')
+    returns = db.relationship('ReturnRecord', backref='rental', lazy='dynamic')
+    damages = db.relationship('Damage', backref='rental', lazy='dynamic')
+
+class Deposit(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    rental_id = db.Column(db.Integer, db.ForeignKey('rental.id'), nullable=False, index=True)
+    deposit_type = db.Column(db.String(20), nullable=False, index=True)
+    amount = db.Column(db.Float, nullable=False, default=0.0)
+    payment_method = db.Column(db.String(20), index=True)
+    payment_date = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    refund_amount = db.Column(db.Float, default=0.0)
+    refund_date = db.Column(db.DateTime, index=True)
+    status = db.Column(db.String(20), default='已收取', index=True)
+    operator = db.Column(db.String(50))
+    remarks = db.Column(db.Text)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+
+class ReturnRecord(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    rental_id = db.Column(db.Integer, db.ForeignKey('rental.id'), nullable=False, index=True)
+    return_date = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    return_quantity = db.Column(db.Integer, default=1)
+    return_status = db.Column(db.String(20), default='正常', index=True)
+    inspection_results = db.Column(db.Text)
+    rental_days = db.Column(db.Integer)
+    rental_amount = db.Column(db.Float, default=0.0)
+    additional_charges = db.Column(db.Float, default=0.0)
+    total_amount = db.Column(db.Float, default=0.0)
+    deposit_refund = db.Column(db.Float, default=0.0)
+    operator = db.Column(db.String(50))
+    remarks = db.Column(db.Text)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+
+class Damage(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    rental_id = db.Column(db.Integer, db.ForeignKey('rental.id'), nullable=False, index=True)
+    tool_id = db.Column(db.Integer, db.ForeignKey('tool.id'), nullable=False, index=True)
+    damage_date = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    damage_type = db.Column(db.String(50), index=True)
+    damage_description = db.Column(db.Text)
+    damage_level = db.Column(db.String(20), index=True)
+    responsible_party = db.Column(db.String(50))
+    compensation_amount = db.Column(db.Float, default=0.0)
+    compensation_paid = db.Column(db.Float, default=0.0)
+    status = db.Column(db.String(20), default='待处理', index=True)
+    operator = db.Column(db.String(50))
+    remarks = db.Column(db.Text)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    update_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), onupdate=lambda: datetime.utcnow())
+
+class Maintenance(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    tool_id = db.Column(db.Integer, db.ForeignKey('tool.id'), nullable=False, index=True)
+    maintenance_type = db.Column(db.String(20), nullable=False, index=True)
+    maintenance_date = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    expected_completion_date = db.Column(db.DateTime, index=True)
+    actual_completion_date = db.Column(db.DateTime, index=True)
+    description = db.Column(db.Text)
+    maintenance_cost = db.Column(db.Float, default=0.0)
+    maintenance_company = db.Column(db.String(100))
+    contact_person = db.Column(db.String(50))
+    contact_phone = db.Column(db.String(20))
+    status = db.Column(db.String(20), default='维修中', index=True)
+    operator = db.Column(db.String(50))
+    remarks = db.Column(db.Text)
+    create_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), index=True)
+    update_time = db.Column(db.DateTime, default=lambda: datetime.utcnow(), onupdate=lambda: datetime.utcnow())

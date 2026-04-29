@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h3><i class="bi bi-gear"></i> 新增维修记录</h3>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST">
+                        {{ csrf_token() }}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">选择工具 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="tool_id" required>
+                                    <option value="">请选择待维修工具</option>
+                                    {% for tool in tools %}
+                                    <option value="{{ tool.id }}">{{ tool.tool_name }} ({{ tool.tool_code }}) - {{ tool.status }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">维修类型 <span class="text-danger">*</span></label>
+                                <select class="form-select" name="maintenance_type" required>
+                                    <option value="">请选择维修类型</option>
+                                    <option value="常规保养">常规保养</option>
+                                    <option value="故障维修">故障维修</option>
+                                    <option value="损坏修复">损坏修复</option>
+                                    <option value="更换零件">更换零件</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">维修日期</label>
+                                <input type="date" class="form-control" name="maintenance_date" value="{{ today }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">预计完成日期</label>
+                                <input type="date" class="form-control" name="expected_completion_date">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">预估维修费用 (元)</label>
+                                <input type="number" class="form-control" name="maintenance_cost" step="0.01" min="0" value="0" placeholder="请输入预估维修费用">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">经办人</label>
+                                <input type="text" class="form-control" name="operator" placeholder="请输入经办人">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">维修单位</label>
+                                <input type="text" class="form-control" name="maintenance_company" placeholder="请输入维修单位">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">联系人</label>
+                                <input type="text" class="form-control" name="contact_person" placeholder="联系人">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">联系电话</label>
+                                <input type="text" class="form-control" name="contact_phone" placeholder="联系电话">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">维修描述 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="description" rows="4" required placeholder="请详细描述维修内容"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注</label>
+                            <textarea class="form-control" name="remarks" rows="2" placeholder="请输入备注信息"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 提交维修
+                            </button>
+                            <a href="{{ url_for('main.maintenances') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> 返回
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
